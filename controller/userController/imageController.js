@@ -2,8 +2,10 @@ const sharp = require("sharp");
 const asyncHandler = require("../../utils/asyncHandler");
 const errorHandler = require("../../middleware/globalErrorHandler");
 
-// Public CDN in front of the S3 bucket; uploads are public, so thumbnails are too
-const IMAGE_BASE_URL = process.env.IMAGE_BASE_URL || "https://dpd52zzi6t5tf.cloudfront.net";
+const fs = require("fs/promises");
+const nodePath = require("path");
+const { UPLOAD_DIR } = require("../../config/uploads");
+
 const WIDTHS = [80, 160, 320];
 const MAX_CACHED = 500;
 
@@ -11,9 +13,13 @@ const MAX_CACHED = 500;
 const cache = new Map(); // key -> Promise<Buffer>
 
 const makeThumb = async (path, width) => {
-  const res = await fetch(`${IMAGE_BASE_URL}/${path}`);
-  if (!res.ok) throw Object.assign(new Error("Image not found"), { statusCode: 404 });
-  const original = Buffer.from(await res.arrayBuffer());
+  // path is "uploads/<name>" (validated by the caller); the file lives at UPLOAD_DIR/<name>
+  let original;
+  try {
+    original = await fs.readFile(nodePath.join(UPLOAD_DIR, nodePath.basename(path)));
+  } catch {
+    throw Object.assign(new Error("Image not found"), { statusCode: 404 });
+  }
   return sharp(original)
     .rotate()
     .resize({ width, height: width, fit: "cover" })

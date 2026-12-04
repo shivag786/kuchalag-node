@@ -13,3 +13,6 @@ node_modules/
 
 # Tests
 tests/
+
+# Uploaded images and videos (stored on the server, not in git)
+uploads/

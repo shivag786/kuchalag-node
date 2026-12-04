@@ -15,6 +15,7 @@ const adminRoutes = require("./routes/adminRoutes/index");
 const userRoutes = require("./routes/userRoutes/index");
 
 const envSecrets = require("./config/index");
+const { UPLOAD_DIR } = require("./config/uploads");
 
 const app = express();
 
@@ -112,6 +113,20 @@ app.use(express.urlencoded({ extended: true, limit: "100kb" }));
 // app.use(hpp());
 // app.use(compression());
 // app.use(morgan(envSecrets.NODE_ENV === "production" ? "combined" : "dev"));
+
+/* ---------------------------------------------------
+   UPLOADED IMAGES AND VIDEOS
+--------------------------------------------------- */
+// File names are unique and never overwritten, so they can be cached for a year
+app.use(
+  "/uploads",
+  express.static(UPLOAD_DIR, {
+    maxAge: "365d",
+    immutable: true,
+    fallthrough: false,
+    setHeaders: (res) => res.set("Cross-Origin-Resource-Policy", "cross-origin"),
+  }),
+);
 
 /* ---------------------------------------------------
    API ROUTES
