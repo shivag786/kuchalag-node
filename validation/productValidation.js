@@ -66,7 +66,7 @@ const createProductValidation = (data) => {
       .required()
       .custom((value, helpers) => {
         const { mrp } = helpers.state.ancestors[0];
-        if (mrp !== undefined && value > mrp) {
+        if (mrp !== undefined && mrp !== "" && Number(value) > Number(mrp)) {
           return helpers.message('Selling price cannot be greater than MRP');
         }
         return value;
@@ -119,7 +119,7 @@ const updateProductValidation = (data) => {
       .optional()
       .custom((value, helpers) => {
         const { mrp } = helpers.state.ancestors[0];
-        if (mrp !== undefined && value > mrp) {
+        if (mrp !== undefined && mrp !== "" && Number(value) > Number(mrp)) {
           return helpers.message('Selling price cannot be greater than MRP');
         }
         return value;

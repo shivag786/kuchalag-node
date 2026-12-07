@@ -295,11 +295,15 @@ class ProductService {
     }
     if (productData.tags) productData.tags = cleanTags(productData.tags);
 
-    if (
-      productData.mrp &&
-      productData.sellingPrice &&
-      productData.sellingPrice > productData.mrp
-    ) {
+    // Form data sends prices as text ("850" > "1000" is true as text), so compare them as numbers.
+    // A price that isn't being changed is checked against the one already saved.
+    if (productData.mrp !== undefined && productData.mrp !== '') productData.mrp = Number(productData.mrp);
+    if (productData.sellingPrice !== undefined && productData.sellingPrice !== '') {
+      productData.sellingPrice = Number(productData.sellingPrice);
+    }
+    const newMrp = productData.mrp ?? product.mrp;
+    const newSellingPrice = productData.sellingPrice ?? product.sellingPrice;
+    if (newMrp && newSellingPrice && newSellingPrice > newMrp) {
       throw new Error('Selling price cannot be greater than MRP');
     }
 
