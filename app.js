@@ -81,18 +81,28 @@ const app = express();
 /* ---------------------------------------------------
    CORS CONFIG
 --------------------------------------------------- */
-const allowedOrigins = envSecrets.CORS_ORIGIN.split(",").map((o) => o.trim());
+// Tolerate values pasted with quotes, spaces or a trailing slash,
+// e.g. "https://a.com/, https://b.com"
+const normalizeOrigin = (o) =>
+  o.trim().replace(/^["']+|["']+$/g, "").trim().replace(/\/+$/, "").toLowerCase();
+
+const allowedOrigins = envSecrets.CORS_ORIGIN.split(",")
+  .map(normalizeOrigin)
+  .filter(Boolean);
+
+console.log(`CORS allowed origins (NODE_ENV=${envSecrets.NODE_ENV}):`, allowedOrigins);
 
 app.use(
   cors({
     origin(origin, callback) {
       if (
         !origin ||
-        allowedOrigins.includes(origin) ||
+        allowedOrigins.includes(normalizeOrigin(origin)) ||
         envSecrets.NODE_ENV === "development"
       ) {
         callback(null, true);
       } else {
+        console.warn(`CORS blocked origin: ${origin}`);
         callback(new Error("CORS not allowed"));
       }
     },
